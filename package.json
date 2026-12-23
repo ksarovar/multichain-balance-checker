@@ -1,0 +1,21 @@
+{
+  "name": "wallet-balance",
+  "version": "1.0.0",
+  "description": "Check wallet balances (native + tokens, USD): EVM across 60+ networks, plus Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Solana, Tron, XRP, Cosmos, Aptos, Sui, TON and Cardano, from addresses, keys, seed phrases or files",
+  "main": "balance.js",
+  "bin": {
+    "wallet-balance": "balance.js"
+  },
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "ethers": "^6.18.0"
+  },
+  "scripts": {
+    "ui": "node server.js",
+    "balance": "node balance.js",
+    "check-rpcs": "node scripts/check-rpcs.js",
+    "tokens": "node scripts/build-tokens.js",
+    "check-other": "node scripts/check-other.js"
+  }
+}

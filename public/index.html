@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#02060a">
+<title>Wallet Balance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a9cff'/%3E%3Cstop offset='1' stop-color='%2300ffb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5' fill='%2302060a' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='24' cy='24' r='7' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<!-- decorative background -->
+<canvas id="net" class="layer" aria-hidden="true"></canvas>
+<div class="glow layer" aria-hidden="true"></div>
+<div class="bg-rings" aria-hidden="true">
+  <svg class="ring ring-a" viewBox="0 0 200 200"><polygon points="100,4 183,52 183,148 100,196 17,148 17,52"/></svg>
+  <svg class="ring ring-b" viewBox="0 0 200 200"><polygon points="100,4 183,52 183,148 100,196 17,148 17,52"/></svg>
+  <svg class="core" viewBox="0 0 48 48" aria-hidden="true">
+        <defs><linearGradient id="lgCore" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a9cff"/><stop offset=".5" stop-color="#12d6e6"/><stop offset="1" stop-color="#00ffb0"/></linearGradient></defs>
+        <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="rgba(6,18,26,.85)" stroke="url(#lgCore)" stroke-width="2"/>
+        <path d="M14 18.5l13-4.5 2.2 4.5" fill="none" stroke="url(#lgCore)" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="13" y="18.5" width="22" height="15" rx="2.5" fill="none" stroke="url(#lgCore)" stroke-width="2"/>
+        <path d="M35 23.5h-5a2.5 2.5 0 0 0 0 5h5" fill="none" stroke="url(#lgCore)" stroke-width="2"/>
+        <circle cx="30.2" cy="26" r="1.3" fill="#00ffb0"/>
+      </svg>
+</div>
+<div class="grid-floor" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="Wallet Balance home">
+      <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <defs><linearGradient id="lgBrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a9cff"/><stop offset=".5" stop-color="#12d6e6"/><stop offset="1" stop-color="#00ffb0"/></linearGradient></defs>
+        <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="rgba(6,18,26,.85)" stroke="url(#lgBrand)" stroke-width="2"/>
+        <path d="M14 18.5l13-4.5 2.2 4.5" fill="none" stroke="url(#lgBrand)" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="13" y="18.5" width="22" height="15" rx="2.5" fill="none" stroke="url(#lgBrand)" stroke-width="2"/>
+        <path d="M35 23.5h-5a2.5 2.5 0 0 0 0 5h5" fill="none" stroke="url(#lgBrand)" stroke-width="2"/>
+        <circle cx="30.2" cy="26" r="1.3" fill="#00ffb0"/>
+      </svg>
+      <span class="brand-text"><span class="brand-name">WALLET BALANCE</span><span class="brand-sub">Multi-chain</span></span>
+    </a>
+    <nav class="pages" aria-label="Networks">
+      <a href="/" aria-current="page">EVM networks</a>
+      <a href="/other">Bitcoin, Solana, TON &amp; more</a>
+    </nav>
+    <span class="trust" title="Keys, phrases and keystore files are turned into addresses inside this browser tab. Only public addresses are sent out."><span class="dot"></span><span>Keys stay in this tab</span></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero reveal">
+    <h1 class="title"><span class="grad">Wallet Balance</span></h1>
+    <p class="lede">EVM wallets across <b id="chainCount">all</b> networks · <b id="tokenCount">thousands of</b> tokens · live USD values</p>
+  </section>
+
+  <section class="card main reveal d1">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="address" aria-selected="true">Address</button>
+      <button role="tab" data-tab="key" aria-selected="false">Private key</button>
+      <button role="tab" data-tab="phrase" aria-selected="false">Seed phrase</button>
+      <button role="tab" data-tab="files" aria-selected="false">Files</button>
+    </div>
+
+    <div data-panel="address">
+      <div class="field">
+        <label class="f" for="addresses">Wallet addresses or ENS names</label>
+        <textarea id="addresses" spellcheck="false" placeholder="0x… or name.eth&#10;Paste as many as you like, one per line"></textarea>
+      </div>
+    </div>
+
+    <div data-panel="key" class="hidden">
+      <div class="field">
+        <label class="f" for="pk">Private keys</label>
+        <div class="with-btn">
+          <textarea id="pk" class="masked" autocomplete="off" spellcheck="false" placeholder="One or more keys, one per line (64 hex characters, with or without 0x)"></textarea>
+          <button class="ghost peek" type="button" data-peek="pk">Show</button>
+        </div>
+        <p class="hint">Keys are cleared from the page as soon as the addresses are worked out.</p>
+      </div>
+    </div>
+
+    <div data-panel="phrase" class="hidden">
+      <div class="field">
+        <label class="f" for="phrase">Seed phrase</label>
+        <div class="with-btn">
+          <textarea id="phrase" class="masked" autocomplete="off" spellcheck="false" placeholder="12 or 24 words separated by spaces"></textarea>
+          <button class="ghost peek" type="button" data-peek="phrase">Show</button>
+        </div>
+      </div>
+      <div class="row field">
+        <div style="width:130px">
+          <label class="f" for="accounts">Accounts</label>
+          <input id="accounts" type="number" min="1" max="50" value="5">
+        </div>
+        <div class="grow">
+          <label class="f" for="pathSel">Derivation path</label>
+          <select id="pathSel" data-custom="pathCustom"></select>
+        </div>
+      </div>
+      <div class="field hidden" id="pathCustomWrap">
+        <label class="f" for="pathCustom">Custom path ({i} = account number)</label>
+        <input id="pathCustom" type="text" value="m/44'/60'/0'/0/{i}" spellcheck="false">
+      </div>
+      <details>
+        <summary>BIP-39 passphrase</summary>
+        <div class="field">
+          <input id="bip39" type="password" autocomplete="off" placeholder="Optional extra word, only if your wallet uses one">
+        </div>
+      </details>
+    </div>
+
+    <div data-panel="files" class="hidden">
+      <div class="field">
+        <label class="f">Files</label>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add files">
+          <div><strong>Choose files</strong> or drop them here<br>
+          <span class="hint">CSV, TXT or keystore JSON. Add as many as you like. Private keys, addresses and seed phrases are found in any column.</span></div>
+        </div>
+        <input id="fileInput" type="file" multiple accept=".csv,.txt,.tsv,.json,text/plain,text/csv,application/json" class="hidden">
+        <ul class="files" id="fileList"></ul>
+        <div class="files-total" id="filesTotal"></div>
+      </div>
+      <div class="row field">
+        <div style="width:160px">
+          <label class="f" for="fAccounts">Accounts per phrase</label>
+          <input id="fAccounts" type="number" min="1" max="20" value="1">
+        </div>
+        <div class="grow">
+          <label class="f" for="fPathSel">Path for seed phrases</label>
+          <select id="fPathSel"></select>
+        </div>
+      </div>
+      <div class="field hidden" id="ksPassField">
+        <label class="f" for="ksPass">Keystore password</label>
+        <div class="with-btn">
+          <input id="ksPass" type="password" autocomplete="off">
+          <button class="ghost peek" type="button" data-peek="ksPass">Show</button>
+        </div>
+        <p class="hint">Tried on every keystore file in the list.</p>
+      </div>
+    </div>
+
+    <div class="field netpick" style="margin-top:6px">
+      <div class="chips-head">
+        <label class="f" style="margin:0">Networks <span class="note" id="netCount"></span></label>
+        <button class="ghost" type="button" id="netToggle" aria-expanded="false" aria-controls="netPanel">Change</button>
+      </div>
+      <div id="netPanel" class="hidden">
+        <div class="row" style="margin-bottom:8px">
+          <input id="netSearch" type="text" class="grow" placeholder="Search networks…" aria-label="Search networks" style="font-family:inherit">
+          <span><button class="ghost" type="button" id="popChains">Popular</button> <button class="ghost" type="button" id="allChains">All</button> <button class="ghost" type="button" id="noChains">None</button></span>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+
+    <div class="opts">
+      <label class="check"><input type="checkbox" id="optPrices" checked> USD prices</label>
+      <label class="check"><input type="checkbox" id="optActivity"> Transaction counts (shows used but empty wallets)</label>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="go">Check balances</button>
+      <span class="kbd-hint" id="kbdHint"></span>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="progress" id="progress"><div></div></div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="summary">
+      <div class="stat main"><div class="k">Total value</div><div class="v" id="sTotal">$0</div></div>
+      <div class="stat"><div class="k">Wallets with funds</div><div class="v" id="sAddr">0</div></div>
+      <div class="stat"><div class="k">Networks with funds</div><div class="v" id="sChains">0</div></div>
+      <div class="stat" id="sDownBox"><div class="k">Networks down</div><div class="v" id="sDown">0</div></div>
+    </div>
+    <div class="netstatus hidden" id="netstatus">
+      <span id="netstatusText"></span>
+      <button class="ghost" type="button" id="retry">Retry failed networks</button>
+    </div>
+    <div class="stickybar">
+    <div class="resbar">
+      <div class="seg" role="tablist" aria-label="Group results">
+        <button role="tab" data-view="wallet" aria-selected="true">By wallet</button>
+        <button role="tab" data-view="network" aria-selected="false">By network</button>
+        <button role="tab" data-view="token" aria-selected="false">By token</button>
+      </div>
+      <input id="filter" type="text" placeholder="Filter by address, token or network…" aria-label="Filter results">
+    </div>
+    <div class="toolbar">
+      <label class="check"><input type="checkbox" id="hideSmall"> Hide under $1</label>
+      <label class="check"><input type="checkbox" id="showZero"> Show zero balances</label>
+      <span class="spacer"></span>
+      <button class="ghost" id="expandAll" type="button">Expand all</button>
+      <button class="ghost" id="csv" type="button">CSV</button>
+      <button class="ghost" id="json" type="button">JSON</button>
+    </div>
+    </div>
+    <div id="view"></div>
+  </section>
+</div>
+
+<script src="/fx.js"></script>
+<script src="/ethers.js"></script>
+<script src="/secrets-parser.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null && k !== false) n.append(k);
+    return n;
+  };
+  const plural = (n, one, many = one + "s") => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+  const POPULAR = [1, 56, 137, 42161, 10, 8453, 43114, 324, 59144, 534352, 100, 5000, 146, 130];
+  const BATCH = 25;
+  const MAX_WALLETS = 500;
+  const TOP_ASSETS = 5;   // assets shown per network before "show more"
+  const PREFS_KEY = "wallet-balance.prefs.v1";
+
+  let tab = "address";
+  let chains = [];
+  let files = [];
+  let state = null;
+  let warnings = [];
+  let view = "wallet";
+  const ui = { open: new Set(), more: new Set(), allOpen: false };
+
+  // ---------- preferences (never secrets: only tab, options and network choice) ----------
+  const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { return {}; } })();
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        tab, view, prices: $("#optPrices").checked, activity: $("#optActivity").checked,
+        hideSmall: $("#hideSmall").checked, chainsOff: chains.filter((c) => !c.on).map((c) => c.chainId),
+      }));
+    } catch { /* private browsing etc. */ }
+  }
+
+  // ---------- tabs ----------
+  function selectTab(name) {
+    tab = name;
+    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === tab)));
+    document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== tab));
+  }
+  document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { selectTab(b.dataset.tab); setStatus(""); savePrefs(); }));
+
+  document.querySelectorAll("[data-peek]").forEach((b) => b.addEventListener("click", () => {
+    const f = document.getElementById(b.dataset.peek);
+    const hidden = f.tagName === "TEXTAREA" ? f.classList.toggle("masked") : (f.type = f.type === "password" ? "text" : "password") === "password";
+    b.textContent = hidden ? "Show" : "Hide";
+  }));
+
+  // ---------- derivation path selects ----------
+  for (const sel of [$("#pathSel"), $("#fPathSel")]) {
+    for (const [k, p] of Object.entries(SecretsParser.PATHS)) sel.append(el("option", { value: k, text: `${p.label} · ${p.template}` }));
+    sel.append(el("option", { value: "all", text: "All of the above (check every common path)" }));
+    if (sel.id === "pathSel") sel.append(el("option", { value: "custom", text: "Custom…" }));
+  }
+  $("#pathSel").addEventListener("change", () => $("#pathCustomWrap").classList.toggle("hidden", $("#pathSel").value !== "custom"));
+  const pathChoice = () => ($("#pathSel").value === "custom" ? $("#pathCustom").value : $("#pathSel").value);
+
+  // ---------- files ----------
+  const drop = $("#drop"), fileInput = $("#fileInput");
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles([...e.dataTransfer.files]); });
+  fileInput.addEventListener("change", () => { const list = [...fileInput.files]; fileInput.value = ""; addFiles(list); });
+
+  async function addFiles(list) {
+    for (const f of list) {
+      if (files.some((x) => x.file.name === f.name && x.file.size === f.size && x.file.lastModified === f.lastModified)) continue;
+      if (f.size > 5 * 1024 * 1024) { files.push({ file: f, error: "Too large (max 5 MB)" }); continue; }
+      try {
+        const r = SecretsParser.parseFile(f.name, await f.text()); // only to show what is inside
+        files.push({ file: f, kind: r.kind, counts: r.counts, wallets: r.wallets.length });
+      } catch {
+        files.push({ file: f, error: "Couldn't read this file" });
+      }
+    }
+    renderFiles();
+    setStatus("");
+  }
+
+  function describeFile(x) {
+    if (x.error) return x.error;
+    if (x.kind === "keystore") return "Keystore · needs password";
+    const c = x.counts, parts = [];
+    if (c.keys) parts.push(plural(c.keys, "private key"));
+    if (c.phrases) parts.push(plural(c.phrases, "seed phrase"));
+    if (c.addresses) parts.push(plural(c.addresses, "address", "addresses"));
+    if (c.invalid) parts.push(`${c.invalid} invalid`);
+    return parts.length ? parts.join(" · ") : "Nothing found";
+  }
+
+  function renderFiles() {
+    const ul = $("#fileList");
+    ul.textContent = "";
+    files.forEach((x, i) => {
+      const bad = x.error || (x.kind === "text" && !x.wallets);
+      ul.append(el("li", {},
+        el("span", { class: "fname", title: x.file.name, text: x.file.name }),
+        el("span", { class: "fmeta" + (bad ? " bad" : ""), text: describeFile(x) }),
+        el("button", { class: "x", type: "button", title: "Remove", "aria-label": `Remove ${x.file.name}`, onclick: () => { files.splice(i, 1); renderFiles(); } }, "×")));
+    });
+    const keystores = files.filter((x) => x.kind === "keystore").length;
+    $("#ksPassField").classList.toggle("hidden", !keystores);
+    const wallets = files.reduce((n, x) => n + (x.wallets || 0), 0) + keystores;
+    $("#filesTotal").textContent = files.length
+      ? `${plural(files.length, "file")} · about ${plural(wallets, "wallet")}` + (wallets > MAX_WALLETS ? ` (only the first ${MAX_WALLETS} will be checked)` : "")
+      : "";
+  }
+
+  // ---------- networks ----------
+  function renderChips() {
+    const box = $("#chips");
+    const q = $("#netSearch").value.trim().toLowerCase();
+    box.textContent = "";
+    for (const c of chains) {
+      if (q && !c.name.toLowerCase().includes(q) && String(c.chainId) !== q) continue;
+      const b = el("button", { class: "chip", type: "button", "aria-pressed": String(c.on), title: `${c.symbol} + ${c.tokens} tokens · ${c.rpcs} RPC servers` }, c.name);
+      b.addEventListener("click", () => { c.on = !c.on; b.setAttribute("aria-pressed", String(c.on)); updateNetCount(); savePrefs(); });
+      box.append(b);
+    }
+    if (!box.children.length) box.append(el("span", { class: "note", text: "No network matches." }));
+    updateNetCount();
+  }
+  function updateNetCount() {
+    const on = chains.filter((c) => c.on);
+    const popular = on.length === POPULAR.length && on.every((c) => POPULAR.includes(c.chainId));
+    $("#netCount").textContent = on.length === chains.length ? `· all ${chains.length}`
+      : popular ? `· ${on.length} popular` : on.length <= 4 ? `· ${on.map((c) => c.name).join(", ") || "none"}` : `· ${on.length} of ${chains.length}`;
+  }
+  $("#netToggle").addEventListener("click", () => {
+    const open = $("#netPanel").classList.toggle("hidden") === false;
+    $("#netToggle").setAttribute("aria-expanded", String(open));
+    $("#netToggle").textContent = open ? "Done" : "Change";
+    if (open) $("#netSearch").focus();
+  });
+  $("#netSearch").addEventListener("input", renderChips);
+  const setChains = (fn) => { chains.forEach((c) => (c.on = fn(c))); renderChips(); savePrefs(); };
+  $("#allChains").addEventListener("click", () => setChains(() => true));
+  $("#noChains").addEventListener("click", () => setChains(() => false));
+  $("#popChains").addEventListener("click", () => setChains((c) => POPULAR.includes(c.chainId)));
+
+  fetch("/api/chains").then((r) => r.json()).then((list) => {
+    const off = new Set(prefs.chainsOff || []);
+    chains = list.map((c) => ({ ...c, on: !off.has(c.chainId) }));
+    $("#chainCount").textContent = chains.length;
+    $("#tokenCount").textContent = chains.reduce((n, c) => n + c.tokens, 0).toLocaleString();
+    renderChips();
+  }).catch(() => setStatus("Couldn't load the network list. Is the server running?", true));
+
+  // restore preferences
+  if (prefs.tab) selectTab(prefs.tab);
+  if (prefs.prices === false) $("#optPrices").checked = false;
+  if (prefs.activity) $("#optActivity").checked = true;
+  if (prefs.hideSmall) $("#hideSmall").checked = true;
+  if (prefs.view) view = prefs.view;
+  ["#optPrices", "#optActivity"].forEach((s) => $(s).addEventListener("change", savePrefs));
+
+  // ---------- status ----------
+  function setStatus(msg, isErr) { const s = $("#status"); s.textContent = msg; s.classList.toggle("error", !!isErr); }
+  function setProgress(frac) {
+    const p = $("#progress");
+    p.style.display = frac == null ? "none" : "block";
+    p.firstElementChild.style.width = `${Math.round((frac || 0) * 100)}%`;
+  }
+
+  async function postJSON(url, body) {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Request failed.");
+    return data;
+  }
+
+  // Streamed request: calls onLine for each JSON line as it arrives.
+  async function postStream(url, body, onLine) {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, stream: true }) });
+    if (!r.ok) { let m = "Request failed."; try { m = (await r.json()).error || m; } catch {} throw new Error(m); }
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1);
+        if (line.trim()) onLine(JSON.parse(line));
+      }
+    }
+    if (buf.trim()) onLine(JSON.parse(buf));
+  }
+
+  // ---------- turn the input into addresses (all in this tab) ----------
+  async function collectWallets() {
+    if (tab === "address") {
+      const parts = $("#addresses").value.split(/[\s,;]+/).filter(Boolean);
+      if (!parts.length) throw new Error("Enter at least one address or ENS name.");
+      const out = [], names = [];
+      for (const a of parts) {
+        if (/\.eth$/i.test(a)) names.push(a);
+        else if (ethers.isAddress(a)) out.push({ address: ethers.getAddress(a), source: "Address" });
+        else throw new Error(`Not a valid EVM address or ENS name: ${a.slice(0, 50)}`);
+      }
+      if (names.length) {
+        setStatus(`Looking up ${plural(names.length, "ENS name")}…`);
+        for (const r of await postJSON("/api/resolve", { names })) {
+          if (r.address) out.push({ address: r.address, source: `ENS · ${r.name}` });
+          else warnings.push(`${r.name} has no address`);
+        }
+        if (!out.length) throw new Error("None of the ENS names could be resolved.");
+      }
+      return out;
+    }
+    if (tab === "key") {
+      const f = $("#pk");
+      const keys = f.value.split(/[\s,;]+/).filter(Boolean);
+      if (!keys.length) throw new Error("Enter at least one private key.");
+      const out = [];
+      keys.forEach((k, i) => {
+        if (!k.startsWith("0x")) k = "0x" + k;
+        try { out.push({ address: new ethers.Wallet(k).address, source: keys.length > 1 ? `Private key #${i + 1}` : "Private key" }); }
+        catch { throw new Error(keys.length > 1 ? `Key #${i + 1} isn't a valid private key.` : "That isn't a valid private key."); }
+      });
+      f.value = "";
+      return out;
+    }
+    if (tab === "phrase") {
+      const f = $("#phrase"), pf = $("#bip39");
+      const phrase = f.value.trim().toLowerCase().split(/\s+/).join(" ");
+      if (!phrase) throw new Error("Enter a seed phrase.");
+      const n = parseInt($("#accounts").value, 10);
+      if (!(n >= 1 && n <= 50)) throw new Error("Accounts must be between 1 and 50.");
+      if (!ethers.Mnemonic.isValidMnemonic(phrase)) throw new Error("Invalid seed phrase. Check the words and their order.");
+      let out;
+      try { out = SecretsParser.deriveFromPhrase(phrase, { passphrase: pf.value, paths: pathChoice(), accounts: n }); }
+      catch (e) { throw new Error(e.message.includes("path") ? "Invalid derivation path." : "Couldn't derive addresses from this phrase."); }
+      f.value = ""; pf.value = "";
+      return out;
+    }
+    if (tab === "files") {
+      const usable = files.filter((x) => !x.error);
+      if (!usable.length) throw new Error("Add at least one file.");
+      const n = parseInt($("#fAccounts").value, 10);
+      if (!(n >= 1 && n <= 20)) throw new Error("Accounts per phrase must be between 1 and 20.");
+      const pf = $("#ksPass");
+      if (usable.some((x) => x.kind === "keystore") && !pf.value) throw new Error("Enter the keystore password.");
+      const out = [];
+      for (const x of usable) {
+        const r = SecretsParser.parseFile(x.file.name, await x.file.text(), { accounts: n, paths: $("#fPathSel").value });
+        if (r.kind === "keystore") {
+          setStatus(`Decrypting ${x.file.name}…`);
+          try {
+            const w = await ethers.Wallet.fromEncryptedJson(r.keystoreJson, pf.value, (p) => setProgress(p));
+            out.push({ address: w.address, source: `${x.file.name} · keystore` });
+          } catch {
+            warnings.push(`wrong password for ${x.file.name}`);
+          }
+          setProgress(null);
+        } else {
+          out.push(...r.wallets);
+        }
+      }
+      pf.value = "";
+      if (!out.length) throw new Error(warnings.length ? `Nothing to check: ${warnings.join("; ")}.` : "No wallets found in these files.");
+      return out;
+    }
+  }
+
+  function dedupe(list) {
+    const seen = new Set();
+    const out = list.filter((w) => (seen.has(w.address) ? false : seen.add(w.address)));
+    if (out.length > MAX_WALLETS) {
+      warnings.push(`only the first ${MAX_WALLETS} of ${out.length} wallets were checked`);
+      out.length = MAX_WALLETS;
+    }
+    return out;
+  }
+
+  // ---------- check (streamed: results fill in network by network) ----------
+  const kbd = (t) => el("kbd", { text: t });
+  $("#kbdHint").append("or ", kbd(/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"), " ", kbd("Enter"));
+  $("#go").addEventListener("click", run);
+  $("#retry").addEventListener("click", retryFailed);
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
+
+  let renderQueued = false;
+  function scheduleRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    setTimeout(() => { renderQueued = false; render(); }, 200);
+  }
+
+  async function scan(wallets, chainIds) {
+    const batches = Math.ceil(wallets.length / BATCH);
+    const totalEvents = batches * chainIds.length;
+    let events = 0;
+    for (let b = 0; b < batches; b++) {
+      const chunk = wallets.slice(b * BATCH, (b + 1) * BATCH);
+      let doneHere = 0;
+      const label = () => `Checked ${doneHere} of ${plural(chainIds.length, "network")}` +
+        (batches > 1 ? ` · addresses ${b * BATCH + 1}–${b * BATCH + chunk.length} of ${wallets.length}` : "") + "…";
+      setStatus(label());
+      await postStream("/api/balances", { wallets: chunk, chainIds, ...state.opts }, (msg) => {
+        if (msg.type === "start") {
+          for (const w of msg.wallets) if (!state.wallets.has(w.address)) state.wallets.set(w.address, { ...w, chains: new Map() });
+        } else if (msg.type === "chain") {
+          for (const [addr, entry] of Object.entries(msg.entries)) state.wallets.get(addr).chains.set(msg.chainId, entry);
+          const prev = state.chainStatus.get(msg.chainId);
+          if (!prev || prev.ok) state.chainStatus.set(msg.chainId, { chainId: msg.chainId, name: msg.name, ok: msg.ok, error: msg.error });
+          doneHere++; events++;
+          setStatus(label());
+          setProgress(events / totalEvents);
+          scheduleRender();
+        } else if (msg.type === "done") {
+          if (!msg.pricesAvailable && state.opts.prices) state.pricesAvailable = false;
+        }
+      });
+    }
+  }
+
+  async function run() {
+    const go = $("#go");
+    if (go.disabled) return;
+    const chainIds = chains.filter((c) => c.on).map((c) => c.chainId);
+    if (!chainIds.length) return setStatus("Pick at least one network.", true);
+    go.disabled = true;
+    warnings = [];
+    try {
+      const wallets = dedupe(await collectWallets());
+      state = { wallets: new Map(), chainStatus: new Map(), pricesAvailable: true, opts: { prices: $("#optPrices").checked, activity: $("#optActivity").checked } };
+      ui.open.clear(); ui.more.clear(); ui.allOpen = false;
+      $("#filter").value = "";
+      setProgress(0.02);
+      await scan(wallets, chainIds);
+      render();
+      finish();
+    } catch (e) {
+      setStatus(e.message, true);
+    } finally {
+      go.disabled = false;
+      setProgress(null);
+    }
+  }
+
+  async function retryFailed() {
+    if (!state) return;
+    const failed = [...state.chainStatus.values()].filter((c) => !c.ok).map((c) => c.chainId);
+    if (!failed.length) return;
+    $("#retry").disabled = true; $("#go").disabled = true;
+    warnings = [];
+    try {
+      failed.forEach((id) => state.chainStatus.delete(id));
+      await scan([...state.wallets.values()].map(({ address, source }) => ({ address, source })), failed);
+      render();
+      finish();
+    } catch (e) {
+      setStatus(e.message, true);
+    } finally {
+      $("#retry").disabled = false; $("#go").disabled = false;
+      setProgress(null);
+    }
+  }
+
+  function finish() {
+    const down = [...state.chainStatus.values()].filter((c) => !c.ok);
+    if (down.length) warnings.push(`${plural(down.length, "network")} couldn't be reached`);
+    if (state.opts.prices && !state.pricesAvailable) warnings.push("price service unavailable, some USD values are missing");
+    setStatus(warnings.length ? `Done, but ${warnings.join("; ")}.` : `Done. Checked ${plural(state.wallets.size, "address", "addresses")} on ${plural(state.chainStatus.size, "network")}.`, warnings.length > 0);
+  }
+
+  // ---------- formatting ----------
+  const isZero = (s) => /^0(\.0*)?$/.test(s);
+  function fmtAmount(s) {
+    const n = Number(s);
+    if (!n) return isZero(s) ? "0" : s;
+    const a = Math.abs(n);
+    if (a >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    if (a >= 1) return n.toLocaleString(undefined, { maximumFractionDigits: 4 });
+    if (a >= 0.000001) return n.toLocaleString(undefined, { maximumSignificantDigits: 4 });
+    return "< 0.000001";
+  }
+  function usd(n) {
+    if (n == null) return "—";
+    if (n > 0 && n < 0.01) return "< $0.01";
+    return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+  // ---------- derived data ----------
+  // Assets of one wallet on one network, after the zero / under-$1 / filter rules.
+  function visibleAssets(entry, q, walletMatches) {
+    if (entry.error) return [];
+    const all = [{ symbol: entry.native.symbol, balance: entry.native.balance, usd: entry.native.usd, price: entry.native.price, native: true }, ...entry.tokens];
+    const showZero = $("#showZero").checked, hideSmall = $("#hideSmall").checked;
+    return all.filter((a) => {
+      const zero = isZero(a.balance);
+      if (zero && !showZero) return false;
+      if (!zero && hideSmall && (a.usd == null || a.usd < 1)) return false;
+      if (q && !walletMatches && !a.symbol.toLowerCase().includes(q) && !entry.chain.toLowerCase().includes(q)) return false;
+      return true;
+    }).map((a) => ({ ...a, zero: isZero(a.balance) }));
+  }
+  const walletUsd = (w) => [...w.chains.values()].reduce((n, c) => n + (c.usd || 0), 0);
+  const hasFunds = (w) => [...w.chains.values()].some((c) => !c.error && (!isZero(c.native.balance) || c.tokens.length));
+
+  // ---------- results ----------
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.view; savePrefs(); render(); }));
+  $("#filter").addEventListener("input", () => state && render());
+  ["#showZero", "#hideSmall"].forEach((s) => $(s).addEventListener("change", () => { savePrefs(); if (state) render(); }));
+  $("#expandAll").addEventListener("click", () => {
+    ui.allOpen = !ui.allOpen;
+    ui.open.clear(); ui.more.clear();
+    render();
+  });
+
+  function render() {
+    if (!state) return;
+    document.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.view === view)));
+    $("#expandAll").textContent = ui.allOpen ? "Collapse all" : "Expand all";
+    const wallets = [...state.wallets.values()];
+    const total = wallets.reduce((n, w) => n + walletUsd(w), 0);
+    const fundedChains = new Set();
+    for (const w of wallets) for (const c of w.chains.values()) if (!c.error && (!isZero(c.native.balance) || c.tokens.length)) fundedChains.add(c.chainId);
+    const down = [...state.chainStatus.values()].filter((c) => !c.ok);
+    $("#sTotal").textContent = state.opts.prices ? usd(total) : "—";
+    $("#sAddr").textContent = wallets.length > 1 ? `${wallets.filter(hasFunds).length} / ${wallets.length}` : String(wallets.filter(hasFunds).length);
+    $("#sChains").textContent = fundedChains.size;
+    $("#sDown").textContent = down.length;
+    $("#sDownBox").classList.toggle("bad", down.length > 0);
+    $("#netstatus").classList.toggle("hidden", !down.length);
+    $("#netstatusText").textContent = down.length ? `Couldn't reach ${down.map((c) => c.name).join(", ")} (all RPC servers failed). Everything else was checked.` : "";
+    $("#results").classList.remove("hidden");
+
+    const box = $("#view");
+    box.textContent = "";
+    const q = $("#filter").value.trim().toLowerCase();
+    if (view === "network") renderByNetwork(box, wallets, q);
+    else if (view === "token") renderByToken(box, wallets, q);
+    else renderByWallet(box, wallets, q);
+  }
+
+  function moreRow(key, hidden, colspan) {
+    return el("tr", { class: "morerow" }, el("td", {}), el("td", { colspan: String(colspan) },
+      el("button", { class: "link", type: "button", onclick: () => { ui.more.add(key); render(); } }, `Show ${hidden} more`)));
+  }
+  const isOpen = (key, dflt) => (ui.open.has(key) ? !dflt : dflt) || ui.allOpen;
+  const toggle = (key) => { ui.open.has(key) ? ui.open.delete(key) : ui.open.add(key); render(); };
+
+  // ----- by wallet -----
+  function renderByWallet(box, wallets, q) {
+    wallets.sort((a, b) => walletUsd(b) - walletUsd(a));
+    const defaultOpen = wallets.length <= 3;
+    const empties = [];
+    let shown = 0;
+    for (const w of wallets) {
+      const walletMatches = q && (w.address.toLowerCase().includes(q) || w.source.toLowerCase().includes(q));
+      const groups = [];
+      for (const c of [...w.chains.values()].sort((a, b) => b.usd - a.usd || (a.error ? 1 : 0) - (b.error ? 1 : 0))) {
+        if (c.error) { if (!q || walletMatches || c.chain.toLowerCase().includes(q)) groups.push({ c, assets: [] }); continue; }
+        const assets = visibleAssets(c, q, walletMatches);
+        if (assets.length || c.failedTokens) groups.push({ c, assets });
+      }
+      if (q && !walletMatches && !groups.length) continue;
+      if (!hasFunds(w) && !$("#showZero").checked && !q) { empties.push(w); continue; }
+      shown++;
+      box.append(walletCard(w, groups, isOpen(w.address, defaultOpen || (q && shown <= 3))));
+    }
+    if (empties.length) box.append(emptyList(empties));
+    if (!box.children.length) box.append(el("div", { class: "card empty", text: q ? "Nothing matches the filter." : "Waiting for results…" }));
+  }
+
+  function walletCard(w, groups, open) {
+    const wUsd = walletUsd(w);
+    const funded = groups.filter((g) => !g.c.error && g.assets.length);
+    const down = groups.filter((g) => g.c.error).length;
+    const top = funded.slice(0, 3).map((g) => g.c.chain).join(", ") + (funded.length > 3 ? ` +${funded.length - 3}` : "");
+    const copy = el("button", { class: "ghost", type: "button", onclick: async (e) => { e.stopPropagation(); await navigator.clipboard.writeText(w.address); copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1200); } }, "Copy");
+    const head = el("div", { class: "whead", role: "button", tabindex: "0", "aria-expanded": String(open),
+      onclick: () => toggle(w.address), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(w.address); } } },
+      el("span", { class: "chev", "aria-hidden": "true", text: open ? "▾" : "▸" }),
+      el("div", { class: "wid" },
+        el("div", { class: "addr", text: w.address }),
+        el("div", { class: "src", text: w.source + (funded.length ? ` · ${plural(funded.length, "network")}: ${top}` : "") + (down ? ` · ${down} not checked` : "") })),
+      el("div", { class: "right" }, state.opts.prices ? el("span", { class: "wtotal", text: usd(wUsd) }) : null, copy));
+    const card = el("div", { class: "card wcard" + (open ? " open" : "") }, head);
+    if (!open) return card;
+    if (!groups.length) { card.append(el("div", { class: "empty", text: "No balance on the selected networks." })); return card; }
+    const tb = el("tbody");
+    for (const { c, assets } of groups) {
+      const name = c.explorer ? el("a", { href: c.explorer, target: "_blank", rel: "noopener noreferrer", title: "Open in block explorer" }, `${c.chain} ↗`) : c.chain;
+      tb.append(el("tr", { class: "grp" },
+        el("td", { colspan: "2" }, name,
+          c.txCount != null ? el("span", { class: "tx", text: ` · ${plural(c.txCount, "transaction")}` }) : null,
+          c.failedTokens ? el("span", { class: "tx warn", text: ` · ${c.failedTokens} tokens not checked` }) : null),
+        el("td", { class: "num" + (c.error ? " err" : ""), colspan: state.opts.prices ? "2" : "1", text: c.error ? `Couldn't check: ${c.error}` : state.opts.prices ? usd(c.usd) : "" })));
+      const key = `${w.address}:${c.chainId}`;
+      const limit = ui.more.has(key) || ui.allOpen ? Infinity : TOP_ASSETS;
+      for (const a of assets.slice(0, limit)) tb.append(assetRow(a));
+      if (assets.length > limit) tb.append(moreRow(key, assets.length - limit, state.opts.prices ? 3 : 2));
+    }
+    card.append(el("table", {}, el("thead", {}, el("tr", {},
+      el("th", { text: "Asset", colspan: "2" }), el("th", { class: "num", text: "Balance" }), state.opts.prices ? el("th", { class: "num", text: "Value" }) : null)), tb));
+    return card;
+  }
+
+  function assetRow(a, extra) {
+    return el("tr", { class: "arow" },
+      el("td", { class: "ind" }),
+      el("td", {}, el("span", { class: "asset" + (a.native ? " native" : ""), title: a.address || `${a.symbol} (native coin)`, text: a.symbol }), extra || null),
+      el("td", { class: "num" + (a.zero ? " zero" : ""), title: a.balance, text: fmtAmount(a.balance) }),
+      state.opts.prices ? el("td", { class: "num" + (a.usd == null ? " nov" : ""), text: a.zero ? "" : usd(a.usd) }) : null);
+  }
+
+  function emptyList(empties) {
+    const ul = el("ul", { class: "elist" });
+    for (const w of empties) {
+      const used = [...w.chains.values()].filter((c) => c.txCount).length;
+      const errs = [...w.chains.values()].filter((c) => c.error).length;
+      ul.append(el("li", {},
+        el("div", {}, el("div", { class: "addr", text: w.address }), el("div", { class: "src", text: w.source })),
+        el("div", { style: "text-align:right" },
+          state.opts.activity ? el("div", { class: "note", text: used ? `used on ${plural(used, "network")}` : "never used" }) : null,
+          errs ? el("div", { class: "warn", text: `${plural(errs, "network")} not checked` }) : null)));
+    }
+    return el("div", { class: "card" }, el("details", { class: "empties" }, el("summary", { text: `${plural(empties.length, "address", "addresses")} with no balance` }), ul));
+  }
+
+  // ----- by network: totals across all wallets -----
+  function renderByNetwork(box, wallets, q) {
+    const nets = new Map();
+    for (const w of wallets) for (const c of w.chains.values()) {
+      let n = nets.get(c.chainId);
+      if (!n) nets.set(c.chainId, (n = { chainId: c.chainId, name: c.chain, usd: 0, wallets: 0, error: null, assets: new Map(), tx: 0 }));
+      if (c.error) { n.error = c.error; continue; }
+      if (c.txCount) n.tx += c.txCount;
+      const assets = visibleAssets(c, q && !c.chain.toLowerCase().includes(q) ? q : "", false);
+      if (assets.some((a) => !a.zero)) n.wallets++;
+      for (const a of assets) {
+        const k = a.native ? "native" : a.address.toLowerCase();
+        const t = n.assets.get(k) || { symbol: a.symbol, address: a.address, native: a.native, amount: 0, balanceStr: "0", usd: null, holders: 0 };
+        t.amount += Number(a.balance);
+        if (a.usd != null) t.usd = (t.usd || 0) + a.usd;
+        if (!a.zero) t.holders++;
+        n.assets.set(k, t);
+      }
+      n.usd += c.usd || 0;
+    }
+    const list = [...nets.values()].filter((n) => n.error ? (!q || n.name.toLowerCase().includes(q)) : n.assets.size)
+      .sort((a, b) => b.usd - a.usd || (a.error ? 1 : 0) - (b.error ? 1 : 0));
+    if (!list.length) return box.append(el("div", { class: "card empty", text: q ? "Nothing matches the filter." : "No balances found." }));
+    const tb = el("tbody");
+    for (const n of list) {
+      const key = `net:${n.chainId}`;
+      const open = isOpen(key, list.length <= 3);
+      tb.append(el("tr", { class: "grp click", tabindex: "0", "aria-expanded": String(open), onclick: () => toggle(key), onkeydown: (e) => { if (e.key === "Enter") toggle(key); } },
+        el("td", { colspan: "2" }, el("span", { class: "chev", text: open ? "▾ " : "▸ " }), n.name,
+          el("span", { class: "tx", text: n.error ? "" : ` · ${plural(n.assets.size, "asset")} in ${plural(n.wallets, "wallet")}` + (n.tx ? ` · ${plural(n.tx, "transaction")}` : "") })),
+        el("td", { class: "num" + (n.error ? " err" : ""), colspan: state.opts.prices ? "2" : "1", text: n.error ? `Couldn't check: ${n.error}` : state.opts.prices ? usd(n.usd) : "" })));
+      if (!open || n.error) continue;
+      const assets = [...n.assets.values()].sort((a, b) => (b.usd || 0) - (a.usd || 0));
+      const limit = ui.more.has(key) || ui.allOpen ? Infinity : 10;
+      for (const a of assets.slice(0, limit)) {
+        tb.append(assetRow({ ...a, balance: String(a.amount), zero: a.amount === 0 }, wallets.length > 1 ? el("span", { class: "tx", text: ` ${plural(a.holders, "wallet")}` }) : null));
+      }
+      if (assets.length > limit) tb.append(moreRow(key, assets.length - limit, state.opts.prices ? 3 : 2));
+    }
+    box.append(el("div", { class: "card" }, el("table", {}, el("thead", {}, el("tr", {},
+      el("th", { text: "Network / asset", colspan: "2" }), el("th", { class: "num", text: "Balance" }), state.opts.prices ? el("th", { class: "num", text: "Value" }) : null)), tb)));
+  }
+
+  // ----- by token: one row per token per network, summed over wallets -----
+  function renderByToken(box, wallets, q) {
+    const toks = new Map();
+    for (const w of wallets) for (const c of w.chains.values()) {
+      if (c.error) continue;
+      for (const a of visibleAssets(c, q, false)) {
+        const k = `${c.chainId}:${a.native ? "native" : a.address.toLowerCase()}`;
+        const t = toks.get(k) || { symbol: a.symbol, address: a.address, native: a.native, chain: c.chain, explorer: c.explorer, amount: 0, usd: null, holders: 0 };
+        t.amount += Number(a.balance);
+        if (a.usd != null) t.usd = (t.usd || 0) + a.usd;
+        if (!a.zero) t.holders++;
+        toks.set(k, t);
+      }
+    }
+    const list = [...toks.values()].sort((a, b) => (b.usd || 0) - (a.usd || 0) || b.holders - a.holders);
+    if (!list.length) return box.append(el("div", { class: "card empty", text: q ? "Nothing matches the filter." : "No balances found." }));
+    const limit = ui.more.has("tokens") || ui.allOpen ? Infinity : 50;
+    const tb = el("tbody");
+    for (const t of list.slice(0, limit)) {
+      tb.append(el("tr", { class: "trow" },
+        el("td", {}, el("span", { class: "asset" + (t.native ? " native" : ""), title: t.address || `${t.symbol} (native coin)`, text: t.symbol })),
+        el("td", { class: "muted", text: t.chain }),
+        el("td", { class: "num hide-sm", text: String(t.holders) }),
+        el("td", { class: "num", title: String(t.amount), text: fmtAmount(String(t.amount)) }),
+        state.opts.prices ? el("td", { class: "num" + (t.usd == null ? " nov" : ""), text: t.amount ? usd(t.usd) : "" }) : null));
+    }
+    if (list.length > limit) tb.append(el("tr", { class: "morerow" }, el("td", { colspan: "5" },
+      el("button", { class: "link", type: "button", onclick: () => { ui.more.add("tokens"); render(); } }, `Show ${list.length - limit} more`))));
+    box.append(el("div", { class: "card" }, el("table", {}, el("thead", {}, el("tr", {},
+      el("th", { text: "Token" }), el("th", { text: "Network" }), el("th", { class: "num hide-sm", text: "Wallets" }),
+      el("th", { class: "num", text: "Balance" }), state.opts.prices ? el("th", { class: "num", text: "Value" }) : null)), tb)));
+  }
+
+  // ---------- downloads ----------
+  function download(name, text, type) {
+    const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  const exportWallets = () => [...state.wallets.values()].map((w) => ({ address: w.address, source: w.source, usd: walletUsd(w), chains: [...w.chains.values()] }));
+  $("#json").addEventListener("click", () => state && download(`balances-${stamp()}.json`, JSON.stringify({
+    checkedAt: new Date().toISOString(), wallets: exportWallets(), networks: [...state.chainStatus.values()],
+  }, null, 2), "application/json"));
+  $("#csv").addEventListener("click", () => {
+    if (!state) return;
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [["address", "source", "network", "chain_id", "asset", "token_address", "balance", "usd_price", "usd_value", "tx_count", "error"].join(",")];
+    for (const w of exportWallets()) for (const c of w.chains) {
+      if (c.error) { lines.push([w.address, w.source, c.chain, c.chainId, "", "", "", "", "", "", c.error].map(q).join(",")); continue; }
+      lines.push([w.address, w.source, c.chain, c.chainId, c.native.symbol, "", c.native.balance, c.native.price, c.native.usd, c.txCount, ""].map(q).join(","));
+      for (const t of c.tokens) lines.push([w.address, w.source, c.chain, c.chainId, t.symbol, t.address, t.balance, t.price, t.usd, "", ""].map(q).join(","));
+    }
+    download(`balances-${stamp()}.csv`, lines.join("\n"), "text/csv");
+  });
+})();
+</script>
+</body>
+</html>

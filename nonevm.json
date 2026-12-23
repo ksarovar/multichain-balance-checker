@@ -1,0 +1,429 @@
+[
+  {
+    "id": "bitcoin",
+    "name": "Bitcoin",
+    "kind": "utxo",
+    "symbol": "BTC",
+    "decimals": 8,
+    "coingeckoNative": "bitcoin",
+    "explorer": "https://mempool.space/address/{address}",
+    "backends": [
+      {
+        "type": "esplora",
+        "url": "https://mempool.space/api"
+      },
+      {
+        "type": "esplora",
+        "url": "https://blockstream.info/api"
+      }
+    ]
+  },
+  {
+    "id": "litecoin",
+    "name": "Litecoin",
+    "kind": "utxo",
+    "symbol": "LTC",
+    "decimals": 8,
+    "coingeckoNative": "litecoin",
+    "explorer": "https://litecoinspace.org/address/{address}",
+    "backends": [
+      {
+        "type": "esplora",
+        "url": "https://litecoinspace.org/api"
+      },
+      {
+        "type": "blockcypher",
+        "url": "https://api.blockcypher.com/v1/ltc/main"
+      }
+    ]
+  },
+  {
+    "id": "dogecoin",
+    "name": "Dogecoin",
+    "kind": "utxo",
+    "symbol": "DOGE",
+    "decimals": 8,
+    "coingeckoNative": "dogecoin",
+    "explorer": "https://dogechain.info/address/{address}",
+    "backends": [
+      {
+        "type": "blockcypher",
+        "url": "https://api.blockcypher.com/v1/doge/main"
+      },
+      {
+        "type": "dogechain",
+        "url": "https://dogechain.com/api/v1"
+      }
+    ]
+  },
+  {
+    "id": "bitcoin-cash",
+    "name": "Bitcoin Cash",
+    "kind": "bch",
+    "symbol": "BCH",
+    "decimals": 8,
+    "coingeckoNative": "bitcoin-cash",
+    "explorer": "https://blockchair.com/bitcoin-cash/address/{address}",
+    "backends": [
+      {
+        "type": "haskoin",
+        "url": "https://api.haskoin.com/bch"
+      },
+      {
+        "type": "haskoin",
+        "url": "https://api.blockchain.info/haskoin-store/bch"
+      }
+    ]
+  },
+  {
+    "id": "solana",
+    "name": "Solana",
+    "kind": "solana",
+    "symbol": "SOL",
+    "decimals": 9,
+    "coingeckoNative": "solana",
+    "llamaChain": "solana",
+    "explorer": "https://solscan.io/account/{address}",
+    "backends": [
+      {
+        "type": "solana",
+        "url": "https://api.mainnet-beta.solana.com",
+        "history": true
+      },
+      {
+        "type": "solana",
+        "url": "https://api.mainnet.solana.com",
+        "history": true
+      },
+      {
+        "type": "solana",
+        "url": "https://solana.api.pocket.network",
+        "tokens": false
+      },
+      {
+        "type": "solana",
+        "url": "https://solana-rpc.publicnode.com",
+        "tokens": false
+      }
+    ],
+    "spread": true,
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "decimals": 6
+      },
+      {
+        "symbol": "USDT",
+        "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "decimals": 6
+      },
+      {
+        "symbol": "PYUSD",
+        "address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "decimals": 6,
+        "program": "token2022"
+      },
+      {
+        "symbol": "wSOL",
+        "address": "So11111111111111111111111111111111111111112",
+        "decimals": 9
+      },
+      {
+        "symbol": "JitoSOL",
+        "address": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+        "decimals": 9
+      },
+      {
+        "symbol": "mSOL",
+        "address": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+        "decimals": 9
+      },
+      {
+        "symbol": "JUP",
+        "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "decimals": 6
+      },
+      {
+        "symbol": "BONK",
+        "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "decimals": 5
+      },
+      {
+        "symbol": "WIF",
+        "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "decimals": 6
+      },
+      {
+        "symbol": "RAY",
+        "address": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+        "decimals": 6
+      },
+      {
+        "symbol": "PYTH",
+        "address": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+        "decimals": 6
+      },
+      {
+        "symbol": "JTO",
+        "address": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "id": "tron",
+    "name": "Tron",
+    "kind": "tron",
+    "symbol": "TRX",
+    "decimals": 6,
+    "coingeckoNative": "tron",
+    "llamaChain": "tron",
+    "explorer": "https://tronscan.org/#/address/{address}",
+    "backends": [
+      {
+        "type": "trongrid",
+        "url": "https://api.trongrid.io"
+      },
+      {
+        "type": "tronnode",
+        "url": "https://tron-rpc.publicnode.com"
+      }
+    ],
+    "tokens": [
+      {
+        "symbol": "USDT",
+        "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+        "decimals": 6
+      },
+      {
+        "symbol": "USDC",
+        "address": "TEkxiTehnzSmSe2XqrBj4w32RUN966rdz8",
+        "decimals": 6
+      },
+      {
+        "symbol": "USDD",
+        "address": "TXDk8mbtRbXeYuMNS83CfKPaYYT8XWv9Hz",
+        "decimals": 18
+      },
+      {
+        "symbol": "USDD (old)",
+        "address": "TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn",
+        "decimals": 18
+      },
+      {
+        "symbol": "TUSD",
+        "address": "TUpMhErZL2fhh4sVNULAbNKLokS4GjC1F4",
+        "decimals": 18
+      },
+      {
+        "symbol": "WTRX",
+        "address": "TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR",
+        "decimals": 6
+      },
+      {
+        "symbol": "sTRX",
+        "address": "TU3kjFuhtEo42tsCBtfYUAZxoqQ4yuSLQ5",
+        "decimals": 18
+      },
+      {
+        "symbol": "BTC",
+        "address": "TN3W4H6rK2ce4vX9YnFQHwKENnHjoxb3m9",
+        "decimals": 8
+      },
+      {
+        "symbol": "ETH",
+        "address": "THb4CqiFdwNHsWsQCs4JhzwjMWys4aqCbF",
+        "decimals": 18
+      },
+      {
+        "symbol": "BTT",
+        "address": "TAFjULxiVgT4qWk6UZwjqwZXTSaGaqnVp4",
+        "decimals": 18
+      },
+      {
+        "symbol": "JST",
+        "address": "TCFLL5dx5ZJdKnWuesXxi1VPwjLVmWZZy9",
+        "decimals": 18
+      },
+      {
+        "symbol": "SUN",
+        "address": "TSSMHYeV2uE9qYH95DqyoCuNCzEL1NvU3S",
+        "decimals": 18
+      },
+      {
+        "symbol": "WIN",
+        "address": "TLa2f6VPqDgRE67v1736s7bJ8Ray5wYjU7",
+        "decimals": 6
+      },
+      {
+        "symbol": "NFT",
+        "address": "TFczxzPhnThNSqr5by8tvxsdCFRRz6cPNq",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "id": "xrp",
+    "name": "XRP Ledger",
+    "kind": "xrpl",
+    "symbol": "XRP",
+    "decimals": 6,
+    "coingeckoNative": "ripple",
+    "llamaChain": "ripple",
+    "explorer": "https://livenet.xrpl.org/accounts/{address}",
+    "backends": [
+      {
+        "type": "xrpl",
+        "url": "https://xrplcluster.com/"
+      },
+      {
+        "type": "xrpl",
+        "url": "https://s1.ripple.com:51234/"
+      },
+      {
+        "type": "xrpl",
+        "url": "https://s2.ripple.com:51234/"
+      }
+    ],
+    "tokens": [
+      {
+        "symbol": "RLUSD",
+        "address": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+      }
+    ]
+  },
+  {
+    "id": "cosmos",
+    "name": "Cosmos Hub",
+    "kind": "cosmos",
+    "symbol": "ATOM",
+    "decimals": 6,
+    "denom": "uatom",
+    "coingeckoNative": "cosmos",
+    "tokenPrices": false,
+    "explorer": "https://www.mintscan.io/cosmos/address/{address}",
+    "backends": [
+      {
+        "type": "cosmos-rest",
+        "url": "https://cosmos-rest.publicnode.com"
+      },
+      {
+        "type": "cosmos-rest",
+        "url": "https://cosmos-api.polkachu.com"
+      },
+      {
+        "type": "cosmos-rest",
+        "url": "https://rest.cosmos.directory/cosmoshub"
+      }
+    ]
+  },
+  {
+    "id": "aptos",
+    "name": "Aptos",
+    "kind": "aptos",
+    "symbol": "APT",
+    "decimals": 8,
+    "coingeckoNative": "aptos",
+    "llamaChain": "aptos",
+    "explorer": "https://explorer.aptoslabs.com/account/{address}?network=mainnet",
+    "backends": [
+      {
+        "type": "aptos",
+        "url": "https://api.mainnet.aptoslabs.com/v1"
+      },
+      {
+        "type": "aptos",
+        "url": "https://aptos-rest.publicnode.com/v1"
+      },
+      {
+        "type": "aptos-indexer",
+        "url": "https://api.mainnet.aptoslabs.com/v1/graphql"
+      }
+    ],
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b",
+        "decimals": 6
+      },
+      {
+        "symbol": "USDt",
+        "address": "0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "id": "sui",
+    "name": "Sui",
+    "kind": "sui",
+    "symbol": "SUI",
+    "decimals": 9,
+    "coingeckoNative": "sui",
+    "llamaChain": "sui",
+    "explorer": "https://suiscan.xyz/mainnet/account/{address}",
+    "backends": [
+      {
+        "type": "sui-graphql",
+        "url": "https://graphql.mainnet.sui.io/graphql"
+      }
+    ],
+    "tokens": [
+      {
+        "symbol": "USDC",
+        "address": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+        "decimals": 6
+      },
+      {
+        "symbol": "USDT",
+        "address": "0x375f70cf2ae4c00bf37117d0c85a2c71545e6ee05c4a5c7d282cd66a4504b068::usdt::USDT",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "id": "ton",
+    "name": "TON",
+    "kind": "ton",
+    "symbol": "TON",
+    "decimals": 9,
+    "coingeckoNative": "the-open-network",
+    "llamaChain": "ton",
+    "explorer": "https://tonviewer.com/{address}",
+    "backends": [
+      {
+        "type": "toncenter",
+        "url": "https://toncenter.com/api/v3"
+      },
+      {
+        "type": "tonapi",
+        "url": "https://tonapi.io/v2"
+      }
+    ],
+    "tokens": [
+      {
+        "symbol": "USDT",
+        "address": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "id": "cardano",
+    "name": "Cardano",
+    "kind": "cardano",
+    "symbol": "ADA",
+    "decimals": 6,
+    "coingeckoNative": "cardano",
+    "llamaChain": "cardano",
+    "explorer": "https://cardanoscan.io/address/{address}",
+    "explorerStake": "https://cardanoscan.io/stakekey/{address}",
+    "backends": [
+      {
+        "type": "koios",
+        "url": "https://api.koios.rest/api/v1"
+      }
+    ]
+  }
+]

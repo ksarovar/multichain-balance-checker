@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Cache (created by `npm run tokens`)
+.cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Sensitive wallet / key files
+keys.txt
+keys.csv
+export-keys-*.csv
+seed*.txt
+mnemonic*.txt
+keystore*.json
+id.json
+*.key
+*.pem
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
