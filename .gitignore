@@ -4,6 +4,12 @@ node_modules/
 # Cache (created by `npm run tokens`)
 .cache/
 
+# Generated during `npm run build` for static hosting
+public/ethers.js
+
+# Vercel
+.vercel/
+
 # Environment variables
 .env
 .env.*
