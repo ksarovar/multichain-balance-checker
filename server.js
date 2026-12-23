@@ -42,11 +42,13 @@ const ROUTES = {
 };
 
 const server = http.createServer(async (req, res) => {
-  // Only answer requests addressed to this machine (blocks DNS-rebinding tricks).
+  // Only answer requests addressed to this machine when running locally (blocks DNS-rebinding tricks).
   const host = (req.headers.host || "").split(":")[0];
-  if (!["127.0.0.1", "localhost"].includes(host)) return send(res, 403, { error: "forbidden" });
+  if (!process.env.VERCEL && !["127.0.0.1", "localhost"].includes(host)) {
+    return send(res, 403, { error: "forbidden" });
+  }
 
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
   try {
     if (req.method === "GET" && STATIC[url.pathname]) {
